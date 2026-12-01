@@ -27,3 +27,16 @@ Nos chiffres diffèrent un peu de ceux du TP car nous avons une feature en plus 
 3. k = 100 est au bord de la grille : le meilleur k est peut-être plus grand. Il faut élargir la grille (par exemple 150, 200, 300) et relancer, jusqu'à ce que le meilleur k ne soit plus au bord.
 
 4. On cherche sur le train seulement pour garder la validation et le test intacts. La validation sert à choisir le modèle et le seuil, le test à annoncer le score final. Si on réglait les hyperparamètres dessus, les scores seraient trop optimistes et ne refléteraient plus de nouveaux clients.
+
+## Choix du modèle (MLflow, normalisation standard)
+
+| Modèle | seuil | cout_val |
+|---|---|---|
+| hgb | 0.10 | 28 395 € |
+| rf | 0.15 | 29 560 € |
+| logreg | 0.10 | 32 185 € |
+| knn | 0.10 | 32 620 € |
+
+1. On choisit hgb : c'est le coût le plus bas sur la validation (28 395 €, environ 1 200 € de moins que rf) et aussi la meilleure PR AUC en validation croisée (0.428). Il repère le mieux les clients qui vont souscrire, donc on rate moins de souscripteurs pour le même nombre d'appels.
+
+2. On choisit sur cout_val et pas sur cout_test car le test doit rester un jeu jamais utilisé pour décider. Si on choisissait le modèle sur le test, son score deviendrait trop optimiste et ne dirait plus ce qui se passera sur de nouveaux clients. Le cout_test sert seulement à annoncer le résultat du modèle choisi.
