@@ -27,4 +27,9 @@ build-backend = "uv_build"
 dev = [
     "ipykernel>=7.4.0",
     "pytest>=8.4.2",
+    "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+line-length = 100
+lint.select = ["E", "F", "I", "B", "UP"]
