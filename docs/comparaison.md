@@ -48,3 +48,11 @@ Nos chiffres diffèrent un peu de ceux du TP car nous avons une feature en plus 
 1. L'API chargera @champion et pas « version 2 » car @champion est une étiquette qu'on peut déplacer. Le jour où un meilleur modèle arrive, on déplace l'étiquette sur sa version, et l'API charge automatiquement le nouveau modèle sans qu'on touche à son code. Avec « version 2 » écrit en dur, il faudrait modifier et redéployer l'API à chaque changement de modèle.
 
 2. Le challenger doit être un autre type de modèle pour être une vraie solution de secours. Deux modèles du même type font les mêmes erreurs : si le champion se trompe sur certains clients, ou casse face à de nouvelles données, un modèle du même type aurait sans doute le même problème. Un autre type (ici une forêt aléatoire face au gradient boosting) apprend différemment et peut prendre le relais.
+
+## Dérive et réentraînement (séance 4)
+
+1. On exclut month car bank-full.csv est rangé par date : chaque lot couvre d'autres mois de l'année que l'historique, donc la répartition de month change forcément (PSI > 10). C'est la saison, pas un changement des clients. Si on gardait month, on détecterait une dérive à chaque lot et on réentraînerait pour rien.
+
+2. Chez nous, lot_3 respecte le contrat : toutes ses valeurs restent dans les règles (âges entre 18 et 95, catégories connues, campaign entre 1 et 100…). Ce n'est donc pas une erreur dans les données, c'est une dérive : chaque valeur est possible, mais la répartition a changé (plus de clients âgés, soldes plus élevés). Le contrat vérifie que chaque valeur est valide ; le PSI vérifie que la répartition reste la même.
+
+4. Étape ② : pour age, balance et campaign, on compare la répartition des clients du dernier lot arrivé avec celle de l'historique (les 30 000 premiers clients, ceux sur lesquels le modèle en production a appris). On coupe l'historique en 10 tranches de même taille (déciles), on regarde la part de clients de chaque tranche dans l'historique et dans le lot, et le PSI mesure l'écart. Il y a dérive dès qu'une colonne dépasse 0,2 : c'est le cas seulement pour lot_3 (age 0,346, balance 0,353, campaign 0,281).
