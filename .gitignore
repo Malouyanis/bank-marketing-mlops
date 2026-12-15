@@ -6,3 +6,5 @@ __pycache__/
 mlflow.db
 mlruns/
 .DS_Store
+lots_a_venir/
+rapport_derive.json
