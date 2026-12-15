@@ -40,3 +40,11 @@ Nos chiffres diffèrent un peu de ceux du TP car nous avons une feature en plus 
 1. On choisit hgb : c'est le coût le plus bas sur la validation (28 395 €, environ 1 200 € de moins que rf) et aussi la meilleure PR AUC en validation croisée (0.428). Il repère le mieux les clients qui vont souscrire, donc on rate moins de souscripteurs pour le même nombre d'appels.
 
 2. On choisit sur cout_val et pas sur cout_test car le test doit rester un jeu jamais utilisé pour décider. Si on choisissait le modèle sur le test, son score deviendrait trop optimiste et ne dirait plus ce qui se passera sur de nouveaux clients. Le cout_test sert seulement à annoncer le résultat du modèle choisi.
+
+## Registre de modèles (séance 4)
+
+@champion : version 2, hgb (28 395 €) · @challenger : version 3, rf (29 560 €).
+
+1. L'API chargera @champion et pas « version 2 » car @champion est une étiquette qu'on peut déplacer. Le jour où un meilleur modèle arrive, on déplace l'étiquette sur sa version, et l'API charge automatiquement le nouveau modèle sans qu'on touche à son code. Avec « version 2 » écrit en dur, il faudrait modifier et redéployer l'API à chaque changement de modèle.
+
+2. Le challenger doit être un autre type de modèle pour être une vraie solution de secours. Deux modèles du même type font les mêmes erreurs : si le champion se trompe sur certains clients, ou casse face à de nouvelles données, un modèle du même type aurait sans doute le même problème. Un autre type (ici une forêt aléatoire face au gradient boosting) apprend différemment et peut prendre le relais.
