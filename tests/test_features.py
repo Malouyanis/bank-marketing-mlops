@@ -1,7 +1,10 @@
 import pandas as pd
+import pytest
 
-from mlops_projet.data.load import load_bank_data
+from mlops_projet.data.load import DATA_PATH, load_bank_data
 from mlops_projet.features.build import build_features, build_target
+
+pytestmark = pytest.mark.skipif(not DATA_PATH.exists(), reason="pas de data/ sur GitHub")
 
 
 def test_pas_de_fuite():
