@@ -70,3 +70,9 @@ Nos chiffres diffèrent un peu de ceux du TP car nous avons une feature en plus 
 2. Pour "job": "pilote", le 422 est préférable car le métier n'existe pas dans les données d'entraînement : le pipeline l'aurait ignoré (OneHotEncoder avec handle_unknown="ignore") et aurait donné une probabilité qui a l'air normale mais qui ne veut rien dire. L'erreur prévient tout de suite l'application du conseiller que la demande est fausse, au lieu de lui renvoyer une réponse trompeuse.
 
 3. test_api.py tourne dans la CI car il n'utilise ni le registre MLflow ni data/ : la fixture entraîne un petit modèle sur l'échantillon tests/data/bank_sample.csv (qui est dans Git), l'enregistre au même format (model.skops) dans un dossier temporaire, et l'API est branchée sur ce dossier. On teste le code de l'API, pas le vrai champion.
+
+## Gunicorn (séance 5)
+
+1. Avec -w 4, il y a 4 copies du modèle en mémoire : chaque worker est un processus Python complet qui charge son propre modèle au démarrage (lifespan). Avec un modèle de 2 Go, il faudrait 8 Go de mémoire rien que pour les modèles : un ordinateur portable serait saturé, le système ralentirait ou les workers planteraient. Il faudrait alors moins de workers, ou une machine avec plus de mémoire.
+
+2. Notre machine a 8 cœurs, donc la règle « 2 × cœurs + 1 » donne 2 × 8 + 1 = 17 workers. En pratique, la mémoire limite ce nombre : 17 workers, c'est 17 copies du modèle.
