@@ -62,3 +62,11 @@ Nos chiffres diffèrent un peu de ceux du TP car nous avons une feature en plus 
 5. Étape ③ : on compare deux modèles hgb. L'ancien a appris sur l'historique seul (le modèle en production). Le nouveau a appris sur l'historique, plus lot_1, lot_2 et une moitié de lot_3. Les deux sont jugés sur les mêmes clients : l'autre moitié de lot_3, jamais vue, avec le coût métier au seuil 0,1. Le nouveau devient @champion seulement s'il coûte moins cher ; sinon il reste @challenger. Ici : ancien 43 100 €, nouveau 17 140 €, donc le nouveau devient @champion.
 
 6. Non : build_pipeline("hgb") utilise les réglages par défaut (learning_rate = 0.1), pas ceux trouvés au TP 3 (learning_rate = 0.05, max_depth = None). Refaire la recherche à chaque réentraînement coûterait beaucoup de temps. On peut garder les meilleurs réglages connus en les passant à build_pipeline, et refaire la recherche de temps en temps, ou quand les performances baissent nettement.
+
+## API de prédiction (séance 5)
+
+1. On charge le modèle dans lifespan car il est lu une seule fois, au démarrage du serveur. Au début de predict, il serait relu depuis le disque à chaque requête : chaque réponse prendrait beaucoup plus de temps, pour un modèle qui ne change pas.
+
+2. Pour "job": "pilote", le 422 est préférable car le métier n'existe pas dans les données d'entraînement : le pipeline l'aurait ignoré (OneHotEncoder avec handle_unknown="ignore") et aurait donné une probabilité qui a l'air normale mais qui ne veut rien dire. L'erreur prévient tout de suite l'application du conseiller que la demande est fausse, au lieu de lui renvoyer une réponse trompeuse.
+
+3. test_api.py tourne dans la CI car il n'utilise ni le registre MLflow ni data/ : la fixture entraîne un petit modèle sur l'échantillon tests/data/bank_sample.csv (qui est dans Git), l'enregistre au même format (model.skops) dans un dossier temporaire, et l'API est branchée sur ce dossier. On teste le code de l'API, pas le vrai champion.
